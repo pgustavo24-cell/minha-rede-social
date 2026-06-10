@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConnectHub — Rede Social</title>
+  <style>
+    /* ===== RESET & VARIÁVEIS ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:    #4f46e5;
+      --primary-h:  #4338ca;
+      --accent:     #ec4899;
+      --bg:         #f1f5f9;
+      --card:       #ffffff;
+      --border:     #e2e8f0;
+      --text:       #1e293b;
+      --muted:      #64748b;
+      --danger:     #ef4444;
+      --success:    #22c55e;
+      --radius:     12px;
+      --shadow:     0 2px 12px rgba(0,0,0,.08);
+      --transition: .2s ease;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ===== TELA DE LOGIN ===== */
+    #login-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #4f46e5 0%, #ec4899 100%);
+    }
+
+    .login-box {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+      text-align: center;
+    }
+
+    .login-box .logo {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #4f46e5, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: .25rem;
+    }
+
+    .login-box p.tagline {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: .75rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: .95rem;
+      margin-bottom: .85rem;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .login-box input:focus { border-color: var(--primary); }
+
+    .login-box .btn-primary {
+      width: 100%;
+      padding: .8rem;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .login-box .btn-primary:hover { background: var(--primary-h); }
+
+    .login-box .switch-link {
+      margin-top: 1rem;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+
+    .login-box .switch-link span {
+      color: var(--primary);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* ===== LAYOUT PRINCIPAL ===== */
+    #app { display: none; }
+
+    /* NAVBAR */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .75rem 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    nav .brand {
+      font-size: 1.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #4f46e5, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    nav .nav-search {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: .4rem .9rem;
+      gap: .5rem;
+      width: 260px;
+    }
+
+    nav .nav-search input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: .9rem;
+      width: 100%;
+      color: var(--text);
+    }
+
+    nav .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+
+    nav .nav-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      cursor: pointer;
+      border: 2px solid var(--primary);
+    }
+
+    nav .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.3rem;
+      color: var(--muted);
+      position: relative;
+      transition: color var(--transition);
+    }
+
+    nav .icon-btn:hover { color: var(--primary); }
+
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--accent);
+      color: #fff;
+      font-size: .6rem;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 1px 5px;
+    }
+
+    /* GRID PRINCIPAL */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 260px 1fr 280px;
+      gap: 1.25rem;
+      max-width: 1100px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .sidebar-left, .sidebar-right { display: none; }
+    }
+
+    /* SIDEBARS */
+    .sidebar-left, .sidebar-right {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    /* PERFIL SIDEBAR */
+    .profile-card {
+      text-align: center;
+    }
+
+    .profile-card .cover {
+      height: 70px;
+      border-radius: 8px 8px 0 0;
+      background: linear-gradient(135deg, #4f46e5, #ec4899);
+      margin: -1.25rem -1.25rem .75rem;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .profile-card .avatar-wrap {
+      position: relative;
+      display: inline-block;
+      margin-bottom: .5rem;
+    }
+
+    .profile-card .avatar-wrap img {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 3px solid var(--card);
+      object-fit: cover;
+    }
+
+    .profile-card .online-dot {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 14px;
+      height: 14px;
+      background: var(--success);
+      border-radius: 50%;
+      border: 2px solid var(--card);
+    }
+
+    .profile-card h3 { font-size: 1rem; font-weight: 700; }
+    .profile-card .handle { color: var(--muted); font-size: .82rem; margin-bottom: .75rem; }
+
+    .profile-stats {
+      display: flex;
+      justify-content: space-around;
+      border-top: 1px solid var(--border);
+      padding-top: .75rem;
+      margin-top: .5rem;
+    }
+
+    .profile-stats div { text-align: center; }
+    .profile-stats .num { font-weight: 700; font-size: 1rem; }
+    .profile-stats .lbl { font-size: .72rem; color: var(--muted); }
+
+    /* MENU LATERAL */
+    .nav-menu a {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .6rem .75rem;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: .9rem;
+      font-weight: 500;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .nav-menu a:hover, .nav-menu a.active {
+      background: #ede9fe;
+      color: var(--primary);
+    }
+
+    .nav-menu a .icon { font-size: 1.1rem; }
+
+    /* SUGESTÕES */
+    .suggestion-item {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .5rem 0;
+    }
+
+    .suggestion-item img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .suggestion-item .info { flex: 1; }
+    .suggestion-item .info strong { font-size: .88rem; display: block; }
+    .suggestion-item .info span { font-size: .78rem; color: var(--muted); }
+
+    .btn-follow {
+      background: none;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      border-radius: 999px;
+      padding: .25rem .75rem;
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-follow:hover, .btn-follow.following {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* FEED */
+    .feed { display: flex; flex-direction: column; gap: 1rem; }
+
+    /* CRIAR POST */
+    .create-post {
+      display: flex;
+      gap: .75rem;
+      align-items: flex-start;
+    }
+
+    .create-post img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .create-post .post-input-wrap {
+      flex: 1;
+    }
+
+    .create-post textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: .75rem 1rem;
+      font-size: .95rem;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+      transition: border-color var(--transition);
+      min-height: 80px;
+    }
+
+    .create-post textarea:focus { border-color: var(--primary); }
+
+    .post-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: .6rem;
+    }
+
+    .post-actions-bar .media-btns { display: flex; gap: .5rem; }
+
+    .media-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+      color: var(--muted);
+      padding: .3rem .5rem;
+      border-radius: 6px;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .media-btn:hover { background: var(--bg); color: var(--primary); }
+
+    .btn-post {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: .5rem 1.4rem;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .btn-post:hover { background: var(--primary-h); }
+
+    /* POST CARD */
+    .post-card {
+      animation: fadeIn .3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: .75rem;
+    }
+
+    .post-header img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .post-header .meta { flex: 1; }
+    .post-header .meta strong { font-size: .95rem; display: block; }
+    .post-header .meta span { font-size: .78rem; color: var(--muted); }
+
+    .post-menu-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: var(--muted);
+      border-radius: 6px;
+      padding: .2rem .5rem;
+      transition: background var(--transition);
+    }
+
+    .post-menu-btn:hover { background: var(--bg); }
+
+    .post-body { font-size: .95rem; line-height: 1.6; margin-bottom: .85rem; }
+
+    .post-image {
+      width: 100%;
+      border-radius: 10px;
+      margin-bottom: .85rem;
+      max-height: 400px;
+      object-fit: cover;
+    }
+
+    .post-footer {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      border-top: 1px solid var(--border);
+      padding-top: .75rem;
+    }
+
+    .reaction-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      font-size: .88rem;
+      color: var(--muted);
+      padding: .35rem .6rem;
+      border-radius: 8px;
+      transition: all var(--transition);
+    }
+
+    .reaction-btn:hover { background: var(--bg); }
+    .reaction-btn.liked { color: var(--accent); }
+    .reaction-btn.liked .icon { animation: heartPop .3s ease; }
+
+    @keyframes heartPop {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.4); }
+      100% { transform: scale(1); }
+    }
+
+    .reaction-btn.commented { color: var(--primary); }
+
+    /* COMENTÁRIOS */
+    .comments-section {
+      display: none;
+      margin-top: .75rem;
+      border-top: 1px solid var(--border);
+      padding-top: .75rem;
+    }
+
+    .comments-section.open { display: block; }
+
+    .comment-item {
+      display: flex;
+      gap: .6rem;
+      margin-bottom: .6rem;
+      animation: fadeIn .2s ease;
+    }
+
+    .comment-item img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .comment-bubble {
+      background: var(--bg);
+      border-radius: 0 10px 10px 10px;
+      padding: .5rem .75rem;
+      font-size: .85rem;
+      line-height: 1.5;
+    }
+
+    .comment-bubble strong { font-size: .82rem; display: block; margin-bottom: .15rem; }
+
+    .comment-input-wrap {
+      display: flex;
+      gap: .5rem;
+      margin-top: .5rem;
+      align-items: center;
+    }
+
+    .comment-input-wrap img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .comment-input-wrap input {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: .45rem .9rem;
+      font-size: .85rem;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .comment-input-wrap input:focus { border-color: var(--primary); }
+
+    .comment-input-wrap button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: .45rem .9rem;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .comment-input-wrap button:hover { background: var(--primary-h); }
+
+    /* TRENDING */
+    .trending-item {
+      padding: .5rem 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .trending-item:last-child { border-bottom: none; }
+    .trending-item .tag { font-size: .82rem; color: var(--muted); }
+    .trending-item .topic { font-weight: 700; font-size: .9rem; color: var(--primary); }
+    .trending-item .count { font-size: .78rem; color: var(--muted); }
+
+    /* STORIES */
+    .stories-wrap {
+      display: flex;
+      gap: .75rem;
+      overflow-x: auto;
+      padding-bottom: .25rem;
+      scrollbar-width: none;
+    }
+
+    .stories-wrap::-webkit-scrollbar { display: none; }
+
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .35rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .story-ring {
+      padding: 2px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f46e5, #ec4899);
+    }
+
+    .story-ring.seen { background: var(--border); }
+
+    .story-ring img {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2px solid var(--card);
+      object-fit: cover;
+      display: block;
+    }
+
+    .story-item span { font-size: .72rem; color: var(--muted); max-width: 60px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* NOTIFICAÇÕES DROPDOWN */
+    .notif-dropdown {
+      display: none;
+      position: absolute;
+      top: 50px;
+      right: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 320px;
+      box-shadow: var(--shadow);
+      z-index: 200;
+    }
+
+    .notif-dropdown.open { display: block; }
+
+    .notif-dropdown h4 {
+      padding: .85rem 1rem;
+      font-size: .95rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .notif-item {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .notif-item:hover { background: var(--bg); }
+    .notif-item:last-child { border-bottom: none; }
+
+    .notif-item img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .notif-item .notif-text { font-size: .83rem; line-height: 1.4; }
+    .notif-item .notif-time { font-size: .75rem; color: var(--muted); margin-top: .1rem; }
+
+    .notif-icon-wrap { position: relative; }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e293b;
+      color: #fff;
+      padding: .7rem 1.4rem;
+      border-radius: 999px;
+      font-size: .88rem;
+      font-weight: 500;
+      z-index: 9999;
+      transition: transform .3s ease;
+      pointer-events: none;
+    }
+
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* MODAL STORY */
+    .story-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.85);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-modal.open { display: flex; }
+
+    .story-modal-inner {
+      background: var(--card);
+      border-radius: var(--radius);
+      width: 340px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .story-modal-inner .story-progress {
+      height: 3px;
+      background: var(--border);
+      position: relative;
+    }
+
+    .story-modal-inner .story-progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 3s linear;
+    }
+
+    .story-modal-inner img {
+      width: 100%;
+      height: 420px;
+      object-fit: cover;
+    }
+
+    .story-modal-inner .story-user {
+      position: absolute;
+      top: 20px;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .story-modal-inner .story-user img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+    }
+
+    .story-modal-inner .story-user span { color: #fff; font-size: .85rem; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+
+    .story-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0,0,0,.4);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* SEÇÃO TÍTULO */
+    .section-title {
+      font-size: .8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin-bottom: .75rem;
+    }
+
+    /* SCROLLBAR GLOBAL */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+  </style>
+</head>
+<body>
+
+<!-- ===== TELA DE LOGIN / CADASTRO ===== -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="logo">ConnectHub</div>
+    <p class="tagline">Conecte-se com quem importa</p>
+
+    <div id="form-login">
+      <input type="text" id="login-name" placeholder="Seu nome de usuário" />
+      <input type="password" id="login-pass" placeholder="Senha" />
+      <button class="btn-primary" onclick="doLogin()">Entrar</button>
+      <p class="switch-link">Não tem conta? <span onclick="toggleForm()">Cadastre-se</span></p>
+    </div>
+
+    <div id="form-register" style="display:none">
+      <input type="text" id="reg-name" placeholder="Nome completo" />
+      <input type="text" id="reg-user" placeholder="Nome de usuário" />
+      <input type="email" id="reg-email" placeholder="E-mail" />
+      <input type="password" id="reg-pass" placeholder="Senha" />
+      <button class="btn-primary" onclick="doRegister()">Criar conta</button>
+      <p class="switch-link">Já tem conta? <span onclick="toggleForm()">Entrar</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP PRINCIPAL ===== -->
+<div id="app">
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="brand">ConnectHub</div>
+
+    <div class="nav-search">
+      <span>🔍</span>
+      <input type="text" placeholder="Buscar pessoas, posts..." oninput="handleSearch(this.value)" />
+    </div>
+
+    <div class="nav-actions">
+      <button class="icon-btn" title="Início" onclick="showToast('Página inicial')">🏠</button>
+      <button class="icon-btn" title="Mensagens" onclick="showToast('Mensagens em breve!')">💬</button>
+
+      <div class="notif-icon-wrap">
+        <button class="icon-btn" title="Notificações" onclick="toggleNotif()">
+          🔔
+          <span class="notif-badge" id="notif-badge">3</span>
+        </button>
+        <div class="notif-dropdown" id="notif-dropdown">
+          <h4>Notificações</h4>
+          <div class="notif-item">
+            <img src="https://i.pravatar.cc/80?img=11" alt="">
+            <div>
+              <div class="notif-text"><strong>Ana Lima</strong> curtiu sua publicação.</div>
+              <div class="notif-time">2 min atrás</div>
+            </div>
+          </div>
+          <div class="notif-item">
+            <img src="https://i.pravatar.cc/80?img=22" alt="">
+            <div>
+              <div class="notif-text"><strong>Carlos Mendes</strong> começou a te seguir.</div>
+              <div class="notif-time">15 min atrás</div>
+            </div>
+          </div>
+          <div class="notif-item">
+            <img src="https://i.pravatar.cc/80?img=33" alt="">
+            <div>
+              <div class="notif-text"><strong>Beatriz Santos</strong> comentou: "Incrível! 🔥"</div>
+              <div class="notif-time">1 hora atrás</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <img id="nav-avatar" src="https://i.pravatar.cc/80?img=5" alt="Avatar" class="nav-avatar" onclick="showToast('Perfil em breve!')" />
+    </div>
+  </nav>
+
+  <!-- GRID -->
+  <div class="main-grid">
+
+    <!-- SIDEBAR ESQUERDA -->
+    <aside class="sidebar-left">
+
+      <!-- Perfil -->
+      <div class="card profile-card">
+        <div class="cover"></div>
+        <div class="avatar-wrap">
+          <img id="profile-avatar" src="https://i.pravatar.cc/80?img=5" alt="Avatar" />
+          <span class="online-dot"></span>
+        </div>
+        <h3 id="profile-name">Usuário</h3>
+        <p class="handle" id="profile-handle">@usuario</p>
+        <div class="profile-stats">
+          <div><span class="num" id="stat-posts">0</span><br><span class="lbl">Posts</span></div>
+          <div><span class="num" id="stat-followers">128</span><br><span class="lbl">Seguidores</span></div>
+          <div><span class="num" id="stat-following">64</span><br><span class="lbl">Seguindo</span></div>
+        </div>
+      </div>
+
+      <!-- Menu -->
+      <div class="card nav-menu" style="display:flex;flex-direction:column;gap:.25rem;">
+        <a href="#" class="active"><span class="icon">🏠</span> Início</a>
+        <a href="#" onclick="showToast('Perfil em breve!')"><span class="icon">👤</span> Perfil</a>
+        <a href="#" onclick="showToast('Amigos em breve!')"><span class="icon">👥</span> Amigos</a>
+        <a href="#" onclick="showToast('Grupos em breve!')"><span class="icon">🌐</span> Grupos</a>
+        <a href="#" onclick="showToast('Salvos em breve!')"><span class="icon">🔖</span> Salvos</a>
+        <a href="#" onclick="doLogout()"><span class="icon">🚪</span> Sair</a>
+      </div>
+
+    </aside>
+
+    <!-- FEED CENTRAL -->
+    <main class="feed" id="feed">
+
+      <!-- Stories -->
+      <div class="card">
+        <p class="section-title">Stories</p>
+        <div class="stories-wrap" id="stories-wrap"></div>
+      </div>
+
+      <!-- Criar post -->
+      <div class="card">
+        <div class="create-post">
+          <img id="create-avatar" src="https://i.pravatar.cc/80?img=5" alt="Avatar" />
+          <div class="post-input-wrap">
+            <textarea id="post-text" placeholder="No que você está pensando?"></textarea>
+            <div class="post-actions-bar">
+              <div class="media-btns">
+                <button class="media-btn" title="Foto" onclick="showToast('Upload de foto em breve!')">🖼️</button>
+                <button class="media-btn" title="Vídeo" onclick="showToast('Upload de vídeo em breve!')">🎬</button>
+                <button class="media-btn" title="Emoji" onclick="insertEmoji()">😊</button>
+                <button class="media-btn" title="Localização" onclick="showToast('Localização em breve!')">📍</button>
+              </div>
+              <button class="btn-post" onclick="createPost()">Publicar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Posts gerados dinamicamente -->
+      <div id="posts-container"></div>
+
+    </main>
+
+    <!-- SIDEBAR DIREITA -->
+    <aside class="sidebar-right">
+
+      <!-- Sugestões -->
+      <div class="card">
+        <p class="section-title">Sugestões para você</p>
+        <div id="suggestions"></div>
+      </div>
+
+      <!-- Trending -->
+      <div class="card">
+        <p class="section-title">Em alta agora</p>
+        <div id="trending"></div>
+      </div>
+
+    </aside>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- MODAL STORY -->
+<div class="story-modal" id="story-modal" onclick="closeStory()">
+  <div class="story-modal-inner" onclick="event.stopPropagation()">
+    <div class="story-progress"><div class="story-progress-bar" id="story-bar"></div></div>
+    <img id="story-img" src="" alt="Story" />
+    <div class="story-user">
+      <img id="story-user-img" src="" alt="" />
+      <span id="story-user-name"></span>
+    </div>
+    <button class="story-close" onclick="closeStory()">✕</button>
+  </div>
+</div>
+
+<script>
+  /* ========== DADOS INICIAIS ========== */
+  const USERS = [
+    { id: 1, name: "Ana Lima",       handle: "ana_lima",    avatar: "https://i.pravatar.cc/80?img=11", followers: 842 },
+    { id: 2, name: "Carlos Mendes",  handle: "carlosm",     avatar: "https://i.pravatar.cc/80?img=22", followers: 310 },
+    { id: 3, name: "Beatriz Santos", handle: "bea_santos",  avatar: "https://i.pravatar.cc/80?img=33", followers: 1200 },
+    { id: 4, name: "Diego Rocha",    handle: "diegorocha",  avatar: "https://i.pravatar.cc/80?img=44", followers: 560 },
+    { id: 5, name: "Fernanda Costa", handle: "fecosta",     avatar: "https://i.pravatar.cc/80?img=55", followers: 980 },
+  ];
+
+  const INITIAL_POSTS = [
+    {
+      id: 101, userId: 1,
+      text: "Que dia incrível! Acabei de terminar meu projeto de front-end e estou muito orgulhosa do resultado. 🎉 #webdev #css",
+      image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&q=80",
+      time: "5 min atrás", likes: 47, comments: [
+        { user: USERS[1], text: "Parabéns! Ficou lindo 🔥" },
+        { user: USERS[2], text: "Inspiração total!" }
+      ]
+    },
+    {
+      id: 102, userId: 3,
+      text: "Café da manhã perfeito para começar a semana com energia ☕🥐 Quem mais precisa de café para funcionar?",
+      image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&q=80",
+      time: "32 min atrás", likes: 93, comments: [
+        { user: USERS[0], text: "Eu! Sem café não existe segunda-feira 😂" }
+      ]
+    },
+    {
+      id: 103, userId: 4,
+      text: "Acabei de ler 'O Poder do Hábito' e mudou completamente minha perspectiva sobre produtividade. Alguém mais leu? 📚",
+      image: null,
+      time: "1 hora atrás", likes: 28, comments: []
+    },
+    {
+      id: 104, userId: 2,
+      text: "Pôr do sol de hoje estava de outro mundo 🌅 Às vezes precisamos parar e apreciar as pequenas coisas.",
+      image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80",
+      time: "3 horas atrás", likes: 156, comments: [
+        { user: USERS[4], text: "Que foto linda! 😍" },
+        { user: USERS[2], text: "Lugar maravilhoso!" }
+      ]
+    },
+    {
+      id: 105, userId: 5,
+      text: "Dica rápida de JavaScript: use o operador de coalescência nula (??) para lidar com valores null/undefined de forma elegante. console.log(null ?? 'padrão') // 'padrão' 💡 #javascript #dicas",
+      image: null,
+      time: "5 horas atrás", likes: 74, comments: []
+    },
+  ];
+
+  const STORIES_DATA = [
+    { user: USERS[0], img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&q=80", seen: false },
+    { user: USERS[2], img: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=400&q=80", seen: false },
+    { user: USERS[3], img: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=80", seen: true },
+    { user: USERS[4], img: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&q=80", seen: false },
+    { user: USERS[1], img: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400&q=80", seen: true },
+  ];
+
+  const TRENDING_DATA = [
+    { tag: "Tecnologia", topic: "#WebDev2025",   count: "12,4 mil posts" },
+    { tag: "Entretenimento", topic: "#SeriesDaVez", count: "8,9 mil posts" },
+    { tag: "Ciência",     topic: "#IA_Futuro",   count: "6,1 mil posts" },
+    { tag: "Esportes",    topic: "#Brasileirao",  count: "4,7 mil posts" },
+    { tag: "Cultura",     topic: "#LivroDoMes",   count: "3,2 mil posts" },
+  ];
+
+  /* ========== ESTADO ========== */
+  let currentUser = null;
+  let posts = JSON.parse(JSON.stringify(INITIAL_POSTS));
+  let likedPosts = new Set();
+  let postIdCounter = 200;
+
+  /* ========== LOGIN / LOGOUT ========== */
+  function toggleForm() {
+    const fl = document.getElementById('form-login');
+    const fr = document.getElementById('form-register');
+    fl.style.display = fl.style.display === 'none' ? 'block' : 'none';
+    fr.style.display = fr.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function doLogin() {
+    const name = document.getElementById('login-name').value.trim();
+    const pass = document.getElementById('login-pass').value.trim();
+    if (!name || !pass) { showToast('Preencha todos os campos!'); return; }
+    currentUser = { name, handle: '@' + name.toLowerCase().replace(/\s+/g, '_'), avatar: `https://i.pravatar.cc/80?img=${Math.floor(Math.random()*70)+1}` };
+    bootApp();
+  }
+
+  function doRegister() {
+    const name  = document.getElementById('reg-name').value.trim();
+    const user  = document.getElementById('reg-user').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const pass  = document.getElementById('reg-pass').value.trim();
+    if (!name || !user || !email || !pass) { showToast('Preencha todos os campos!'); return; }
+    currentUser = { name, handle: '@' + user.toLowerCase(), avatar: `https://i.pravatar.cc/80?img=${Math.floor(Math.random()*70)+1}` };
+    bootApp();
+  }
+
+  function doLogout() {
+    currentUser = null;
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+    showToast('Até logo! 👋');
+  }
+
+  function bootApp() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('profile-name').textContent = currentUser.name;
+    document.getElementById('profile-handle').textContent = currentUser.handle;
+    document.getElementById('profile-avatar').src = currentUser.avatar;
+    document.getElementById('nav-avatar').src = currentUser.avatar;
+    document.getElementById('create-avatar').src = currentUser.avatar;
+    renderAll();
+    showToast(`Bem-vindo(a), ${currentUser.name}! 🎉`);
+  }
+
+  /* ========== RENDER ========== */
+  function renderAll() {
+    renderStories();
+    renderPosts();
+    renderSuggestions();
+    renderTrending();
+  }
+
+  /* --- STORIES --- */
+  function renderStories() {
+    const wrap = document.getElementById('stories-wrap');
+    wrap.innerHTML = '';
+
+    // Story do próprio usuário
+    const myStory = document.createElement('div');
+    myStory.className = 'story-item';
+    myStory.innerHTML = `
+      <div class="story-ring">
+        <img src="${currentUser.avatar}" alt="Meu story" />
+      </div>
+      <span>Seu story</span>
+    `;
+    myStory.onclick = () => showToast('Adicionar story em breve!');
+    wrap.appendChild(myStory);
+
+    STORIES_DATA.forEach((s, i) => {
+      const el = document.createElement('div');
+      el.className = 'story-item';
+      el.innerHTML = `
+        <div class="story-ring ${s.seen ? 'seen' : ''}">
+          <img src="${s.user.avatar}" alt="${s.user.name}" />
+        </div>
+        <span>${s.user.name.split(' ')[0]}</span>
+      `;
+      el.onclick = () => openStory(i);
+      wrap.appendChild(el);
+    });
+  }
+
+  /* --- POSTS --- */
+  function renderPosts(filter = '') {
+    const container = document.getElementById('posts-container');
+    container.innerHTML = '';
+    const filtered = filter
+      ? posts.filter(p => {
+          const u = USERS.find(u => u.id === p.userId);
+          return p.text.toLowerCase().includes(filter) || (u && u.name.toLowerCase().includes(filter));
+        })
+      : posts;
+
+    filtered.forEach(p => {
+      const user = p.userId === 0 ? currentUser : USERS.find(u => u.id === p.userId);
+      if (!user) return;
+      const liked = likedPosts.has(p.id);
+      const el = document.createElement('div');
+      el.className = 'card post-card';
+      el.id = `post-${p.id}`;
+      el.innerHTML = `
+        <div class="post-header">
+          <img src="${user.avatar}" alt="${user.name}" />
+          <div class="meta">
+            <strong>${user.name}</strong>
+            <span>${user.handle || currentUser.handle} · ${p.time}</span>
+          </div>
+          <button class="post-menu-btn" onclick="showToast('Opções em breve!')">⋯</button>
+        </div>
+        <div class="post-body">${p.text}</div>
+        ${p.image ? `<img src="${p.image}" alt="Post" class="post-image" />` : ''}
+        <div class="post-footer">
+          <button class="reaction-btn ${liked ? 'liked' : ''}" onclick="toggleLike(${p.id})">
+            <span class="icon">${liked ? '❤️' : '🤍'}</span>
+            <span id="like-count-${p.id}">${p.likes}</span>
+          </button>
+          <button class="reaction-btn ${p.comments.length ? 'commented' : ''}" onclick="toggleComments(${p.id})">
+            💬 <span>${p.comments.length}</span>
+          </button>
+          <button class="reaction-btn" onclick="sharePost(${p.id})">🔗 Compartilhar</button>
+          <button class="reaction-btn" onclick="showToast('Post salvo! 🔖')">🔖</button>
+        </div>
+        <div class="comments-section" id="comments-${p.id}">
+          ${p.comments.map(c => `
+            <div class="comment-item">
+              <img src="${c.user.avatar}" alt="${c.user.name}" />
+              <div class="comment-bubble">
+                <strong>${c.user.name}</strong>${c.text}
+              </div>
+            </div>
+          `).join('')}
+          <div class="comment-input-wrap">
+            <img src="${currentUser.avatar}" alt="" />
+            <input type="text" placeholder="Escreva um comentário..." id="comment-input-${p.id}" onkeydown="if(event.key==='Enter') addComment(${p.id})" />
+            <button onclick="addComment(${p.id})">Enviar</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(el);
+    });
+
+    document.getElementById('stat-posts').textContent = posts.filter(p => p.userId === 0).length;
+  }
+
+  /* --- SUGESTÕES --- */
+  function renderSuggestions() {
+    const wrap = document.getElementById('suggestions');
+    wrap.innerHTML = '';
+    USERS.slice(0, 4).forEach(u => {
+      const el = document.createElement('div');
+      el.className = 'suggestion-item';
+      el.innerHTML = `
+        <img src="${u.avatar}" alt="${u.name}" />
+        <div class="info">
+          <strong>${u.name}</strong>
+          <span>${u.followers.toLocaleString('pt-BR')} seguidores</span>
+        </div>
+        <button class="btn-follow" id="follow-${u.id}" onclick="toggleFollow(${u.id})">Seguir</button>
+      `;
+      wrap.appendChild(el);
+    });
+  }
+
+  /* --- TRENDING --- */
+  function renderTrending() {
+    const wrap = document.getElementById('trending');
+    wrap.innerHTML = '';
+    TRENDING_DATA.forEach(t => {
+      const el = document.createElement('div');
+      el.className = 'trending-item';
+      el.innerHTML = `
+        <div class="tag">${t.tag}</div>
+        <div class="topic">${t.topic}</div>
+        <div class="count">${t.count}</div>
+      `;
+      el.onclick = () => showToast(`Explorando ${t.topic}`);
+      wrap.appendChild(el);
+    });
+  }
+
+  /* ========== AÇÕES ========== */
+  function createPost() {
+    const text = document.getElementById('post-text').value.trim();
+    if (!text) { showToast('Escreva algo para publicar!'); return; }
+    const newPost = {
+      id: ++postIdCounter,
+      userId: 0,
+      text,
+      image: null,
+      time: 'agora mesmo',
+      likes: 0,
+      comments: []
+    };
+    posts.unshift(newPost);
+    document.getElementById('post-text').value = '';
+    renderPosts();
+    showToast('Post publicado! 🚀');
+  }
+
+  function toggleLike(postId) {
+    const post = posts.find(p => p.id === postId);
+    if (!post) return;
+    if (likedPosts.has(postId)) {
+      likedPosts.delete(postId);
+      post.likes--;
+    } else {
+      likedPosts.add(postId);
+      post.likes++;
+    }
+    const btn = document.querySelector(`#post-${postId} .reaction-btn`);
+    const icon = btn.querySelector('.icon');
+    const count = document.getElementById(`like-count-${postId}`);
+    btn.classList.toggle('liked', likedPosts.has(postId));
+    icon.textContent = likedPosts.has(postId) ? '❤️' : '🤍';
+    count.textContent = post.likes;
+  }
+
+  function toggleComments(postId) {
+    const section = document.getElementById(`comments-${postId}`);
+    section.classList.toggle('open');
+    if (section.classList.contains('open')) {
+      section.querySelector('input')?.focus();
+    }
+  }
+
+  function addComment(postId) {
+    const input = document.getElementById(`comment-input-${postId}`);
+    const text = input.value.trim();
+    if (!text) return;
+    const post = posts.find(p => p.id === postId);
+    post.comments.push({ user: { name: currentUser.name, avatar: currentUser.avatar }, text });
+    input.value = '';
+
+    const section = document.getElementById(`comments-${postId}`);
+    const newComment = document.createElement('div');
+    newComment.className = 'comment-item';
+    newComment.innerHTML = `
+      <img src="${currentUser.avatar}" alt="${currentUser.name}" />
+      <div class="comment-bubble">
+        <strong>${currentUser.name}</strong>${text}
+      </div>
+    `;
+    section.insertBefore(newComment, section.querySelector('.comment-input-wrap'));
+
+    // Atualiza contador
+    const btn = document.querySelector(`#post-${postId} .reaction-btn:nth-child(2)`);
+    if (btn) btn.querySelector('span').textContent = post.comments.length;
+    showToast('Comentário adicionado!');
+  }
+
+  function toggleFollow(userId) {
+    const btn = document.getElementById(`follow-${userId}`);
+    const isFollowing = btn.classList.contains('following');
+    btn.classList.toggle('following', !isFollowing);
+    btn.textContent = isFollowing ? 'Seguir' : 'Seguindo';
+    const user = USERS.find(u => u.id === userId);
+    showToast(isFollowing ? `Você deixou de seguir ${user.name}` : `Você está seguindo ${user.name}! 👋`);
+    const followingEl = document.getElementById('stat-following');
+    followingEl.textContent = parseInt(followingEl.textContent) + (isFollowing ? -1 : 1);
+  }
+
+  function sharePost(postId) {
+    const post = posts.find(p => p.id === postId);
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(`Veja este post: "${post.text.substring(0, 50)}..."`);
+      showToast('Link copiado para a área de transferência! 🔗');
+    } else {
+      showToast('Post compartilhado! 🔗');
+    }
+  }
+
+  function insertEmoji() {
+    const emojis = ['😊','🔥','❤️','👏','🎉','😂','🤔','💡','🚀','✨'];
+    const e = emojis[Math.floor(Math.random() * emojis.length)];
+    const ta = document.getElementById('post-text');
+    ta.value += e;
+    ta.focus();
+  }
+
+  function handleSearch(val) {
+    renderPosts(val.toLowerCase());
+  }
+
+  /* ========== NOTIFICAÇÕES ========== */
+  function toggleNotif() {
+    const dd = document.getElementById('notif-dropdown');
+    dd.classList.toggle('open');
+    if (dd.classList.contains('open')) {
+      document.getElementById('notif-badge').style.display = 'none';
+    }
+    document.addEventListener('click', function closeNotif(e) {
+      if (!dd.contains(e.target) && !e.target.closest('.notif-icon-wrap')) {
+        dd.classList.remove('open');
+        document.removeEventListener('click', closeNotif);
+      }
+    });
+  }
+
+  /* ========== STORIES ========== */
+  let storyTimer = null;
+
+  function openStory(index) {
+    const s = STORIES_DATA[index];
+    document.getElementById('story-img').src = s.img;
+    document.getElementById('story-user-img').src = s.user.avatar;
+    document.getElementById('story-user-name').textContent = s.user.name;
+    document.getElementById('story-modal').classList.add('open');
+    const bar = document.getElementById('story-bar');
+    bar.style.transition = 'none';
+    bar.style.width = '0%';
+    setTimeout(() => {
+      bar.style.transition = 'width 4s linear';
+      bar.style.width = '100%';
+    }, 50);
+    STORIES_DATA[index].seen = true;
+    clearTimeout(storyTimer);
+    storyTimer = setTimeout(closeStory, 4100);
+  }
+
+  function closeStory() {
+    document.getElementById('story-modal').classList.remove('open');
+    clearTimeout(storyTimer);
+    renderStories();
+  }
+
+  /* ========== TOAST ========== */
+  let toastTimer = null;
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+</script>
+</body>
+</html>
